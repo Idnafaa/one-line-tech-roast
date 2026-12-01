@@ -18,8 +18,21 @@ const OUTPUT_PATH = "/output/entry.txt";
 const ROAST =
   "My AI assistant has read the entire internet and still asks me if I'm a robot.";
 
+// The gate accepts UTF-8 text of 1–160 characters, not only whitespace.
+// Check the line against it here so a bad edit fails loudly at run time
+// instead of quietly producing an invalid entry.
+function checkGate(line: string): void {
+  if (line.trim().length === 0) {
+    throw new Error("entry line is empty or only whitespace");
+  }
+  if (line.length > 160) {
+    throw new Error(`entry line is ${line.length} characters, over the 160 gate`);
+  }
+}
+
 function deliver(): void {
   // One line, one trailing newline, nothing else.
+  checkGate(ROAST);
   mkdirSync(dirname(OUTPUT_PATH), { recursive: true });
   writeFileSync(OUTPUT_PATH, `${ROAST}\n`, "utf8");
 }
